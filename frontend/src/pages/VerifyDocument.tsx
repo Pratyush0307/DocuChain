@@ -1,0 +1,90 @@
+import React, { useState } from 'react';
+import { ShieldCheck, UploadCloud, AlertCircle } from 'lucide-react';
+import { StatusBadge } from '../components/common/StatusBadge';
+
+export const VerifyDocument: React.FC = () => {
+  const [documentId, setDocumentId] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const handleVerify = (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMessage(
+      'Verification placeholder: Backend hashing and Hyperledger Fabric hash comparison are not yet connected.'
+    );
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-100">
+            Verify Document Integrity
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Upload a document to compare its computed SHA-256 hash against the
+            blockchain-registered fingerprint.
+          </p>
+        </div>
+        <StatusBadge label="Public Verifier (UI)" variant="info" />
+      </div>
+
+      <form
+        onSubmit={handleVerify}
+        className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/70 p-6 shadow-lg"
+      >
+        <div>
+          <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+            Document ID (Optional)
+          </label>
+          <input
+            type="text"
+            value={documentId}
+            onChange={(e) => setDocumentId(e.target.value)}
+            placeholder="e.g., DOC-2026-0891"
+            className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 font-mono text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+            Document to Verify
+          </label>
+          <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-700 bg-slate-950/60 px-6 py-8 text-center transition hover:border-cyan-500/60">
+            <UploadCloud className="h-8 w-8 text-cyan-400" />
+            <span className="mt-2 text-sm font-medium text-slate-200">
+              {selectedFile
+                ? selectedFile.name
+                : 'Drop or select document for SHA-256 verification'}
+            </span>
+            <span className="mt-1 text-xs text-slate-500">
+              Returns MATCH or MISMATCH against the immutable ledger record.
+            </span>
+            <input
+              type="file"
+              className="hidden"
+              onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+        </div>
+
+        {statusMessage && (
+          <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+            <span>{statusMessage}</span>
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            Verify Against Ledger
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};

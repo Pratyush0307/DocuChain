@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: docuchain-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-docuchain}
+      POSTGRES_USER: ${POSTGRES_USER:-docuchain_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docuchain_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - docuchain_pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-docuchain_user} -d ${POSTGRES_DB:-docuchain}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  docuchain_pgdata:
+    name: docuchain_pgdata

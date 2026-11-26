@@ -1,0 +1,13 @@
+{
+  "name": "docuchain-chaincode",
+  "version": "0.1.0",
+  "description": "Hyperledger Fabric JavaScript smart contract for DocuChain document integrity verification",
+  "main": "index.js",
+  "scripts": {
+    "start": "fabric-chaincode-node start"
+  },
+  "dependencies": {
+    "fabric-contract-api": "^2.5.7",
+    "fabric-shim": "^2.5.7"
+  }
+}

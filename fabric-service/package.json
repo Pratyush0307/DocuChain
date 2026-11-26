@@ -1,0 +1,16 @@
+{
+  "name": "docuchain-fabric-service",
+  "version": "0.1.0",
+  "description": "Node.js Hyperledger Fabric Gateway integration service for DocuChain",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.5",
+    "@hyperledger/fabric-gateway": "^1.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
