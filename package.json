@@ -1,0 +1,24 @@
+{
+  "name": "docuchain",
+  "version": "1.0.0",
+  "description": "DocuChain is a document integrity verification platform built with **Hyperledger Fabric 2.5**, **FastAPI**, **React + TypeScript**, and **PostgreSQL**.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pratyush0307/DocuChain.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Pratyush0307/DocuChain/issues"
+  },
+  "homepage": "https://github.com/Pratyush0307/DocuChain#readme"
+}

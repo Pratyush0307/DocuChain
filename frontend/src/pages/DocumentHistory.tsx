@@ -18,22 +18,46 @@ export const DocumentHistory: React.FC = () => {
     useState<DocumentHistoryResponse | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
-  const loadDocuments = () => {
+  const loadDocuments = async () => {
     if (!isAuthenticated) return;
     setLoading(true);
     setError(null);
-    listDocumentsApi()
-      .then((data) => setDocuments(data))
-      .catch((err) => {
-        setError(
-          err?.response?.data?.detail || 'Failed to load document records.'
-        );
-      })
-      .finally(() => setLoading(false));
+    try {
+      const data = await listDocumentsApi();
+      setDocuments(data);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data
+          ?.detail || 'Failed to load document records.';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-    loadDocuments();
+    if (!isAuthenticated) return;
+    let active = true;
+    const fetchDocs = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await listDocumentsApi();
+        if (active) setDocuments(data);
+      } catch (err: unknown) {
+        if (!active) return;
+        const msg =
+          (err as { response?: { data?: { detail?: string } } })?.response?.data
+            ?.detail || 'Failed to load document records.';
+        setError(msg);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void fetchDocs();
+    return () => {
+      active = false;
+    };
   }, [isAuthenticated]);
 
   const handleViewHistory = async (documentId: string) => {

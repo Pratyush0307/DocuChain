@@ -22,17 +22,27 @@ export const Dashboard: React.FC = () => {
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    setLoading(true);
-    setError(null);
-    getDashboardStatsApi()
-      .then((data) => setStats(data))
-      .catch((err) => {
-        setError(
-          err?.response?.data?.detail ||
-            'Failed to load dashboard metrics from backend.'
-        );
-      })
-      .finally(() => setLoading(false));
+    let active = true;
+    const fetchStats = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await getDashboardStatsApi();
+        if (active) setStats(data);
+      } catch (err: unknown) {
+        if (!active) return;
+        const msg =
+          (err as { response?: { data?: { detail?: string } } })?.response?.data
+            ?.detail || 'Failed to load dashboard metrics from backend.';
+        setError(msg);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void fetchStats();
+    return () => {
+      active = false;
+    };
   }, [isAuthenticated]);
 
   if (!isAuthenticated) {
