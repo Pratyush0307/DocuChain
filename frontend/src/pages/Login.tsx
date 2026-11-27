@@ -1,16 +1,31 @@
 import React, { useState } from 'react';
-import { Lock, AlertCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Lock, AlertCircle, Loader2 } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 
 export const Login: React.FC = () => {
+  const { login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setNotice(
-      'Authentication placeholder: JWT login will connect to FastAPI /api/v1/auth/login in the next phase.'
-    );
+    setLoading(true);
+    setError(null);
+    try {
+      await login(email, password);
+      navigate('/');
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data
+          ?.detail || 'Login failed. Check your credentials.';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -21,10 +36,10 @@ export const Login: React.FC = () => {
         </div>
         <div>
           <h2 className="text-xl font-semibold text-slate-100">
-            Authorized Issuer Login
+            DocuChain Sign In
           </h2>
           <p className="text-xs text-slate-400">
-            Sign in to register official document hashes.
+            Authenticate as Issuer, Verifier, or Administrator.
           </p>
         </div>
       </div>
@@ -39,7 +54,7 @@ export const Login: React.FC = () => {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="issuer@organization.edu"
+            placeholder="issuer@docuchain.local"
             className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
           />
         </div>
@@ -58,18 +73,20 @@ export const Login: React.FC = () => {
           />
         </div>
 
-        {notice && (
-          <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <span>{notice}</span>
+        {error && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <span>{error}</span>
           </div>
         )}
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-cyan-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+          disabled={loading}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-50"
         >
-          Sign In
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {loading ? 'Signing In...' : 'Sign In'}
         </button>
       </form>
     </div>

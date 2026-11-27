@@ -4,7 +4,8 @@
   "description": "Node.js Hyperledger Fabric Gateway integration service for DocuChain",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.12.5",

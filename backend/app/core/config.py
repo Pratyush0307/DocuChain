@@ -1,5 +1,8 @@
 from functools import lru_cache
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
@@ -12,7 +15,7 @@ class Settings(BaseSettings):
 
     frontend_url: str = "http://localhost:5173"
     database_url: str = (
-        "postgresql+psycopg://docuchain_user:change_me_in_development@localhost:5432/docuchain"
+        "postgresql+psycopg://docuchain_user:docuchain_dev_password@localhost:5432/docuchain"
     )
 
     jwt_secret_key: str = "dev_only_replace_in_env"
@@ -21,8 +24,11 @@ class Settings(BaseSettings):
 
     fabric_service_url: str = "http://localhost:4000"
 
+    upload_dir: str = "uploads"
+    max_upload_size_bytes: int = 10 * 1024 * 1024  # 10 MB
+
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(_ENV_FILE),
         env_file_encoding="utf-8",
         extra="ignore",
     )

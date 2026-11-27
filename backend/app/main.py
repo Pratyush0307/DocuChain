@@ -1,15 +1,66 @@
+from contextlib import asynccontextmanager
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import auth, documents, health, history, verify
 from app.core.config import get_settings
+from app.core.security import hash_password
+from app.db.session import SessionLocal, init_db
+from app.models.models import User
 
 settings = get_settings()
+
+
+def _seed_default_users() -> None:
+    """Seed initial development accounts only when the users table is empty."""
+    db = SessionLocal()
+    try:
+        if db.query(User).count() > 0:
+            return
+        dev_password = os.environ.get("DOCUCHAIN_DEV_SEED_PASSWORD", "DocuChain@2026")
+        users = [
+            User(
+                email="issuer@docuchain.local",
+                full_name="Org1 Authorized Issuer",
+                hashed_password=hash_password(dev_password),
+                role="ISSUER",
+                organization="Org1MSP",
+            ),
+            User(
+                email="verifier@docuchain.local",
+                full_name="Org2 Document Verifier",
+                hashed_password=hash_password(dev_password),
+                role="VERIFIER",
+                organization="Org2MSP",
+            ),
+            User(
+                email="admin@docuchain.local",
+                full_name="Org1 Ledger Administrator",
+                hashed_password=hash_password(dev_password),
+                role="ADMIN",
+                organization="Org1MSP",
+            ),
+        ]
+        db.add_all(users)
+        db.commit()
+    finally:
+        db.close()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    _seed_default_users()
+    yield
+
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="DocuChain Backend API — Blockchain-Based Document Integrity Verification System",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

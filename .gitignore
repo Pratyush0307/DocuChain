@@ -35,7 +35,10 @@ storage/
 backend/uploads/
 backend/storage/
 
-# Hyperledger Fabric wallets, keys, certificates, and generated secrets
+# Hyperledger Fabric binaries, third-party samples, wallets, keys, certificates, and generated secrets
+blockchain/fabric-samples/
+blockchain/install-fabric.sh
+*.tar.gz
 wallet/
 wallets/
 *.pem

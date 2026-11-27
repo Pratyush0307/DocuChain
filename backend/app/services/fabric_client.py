@@ -1,36 +1,90 @@
-"""Placeholder client for the Node.js Hyperledger Fabric Gateway service.
+"""HTTP client for the Node.js Hyperledger Fabric Gateway service."""
 
-Blockchain integration is intentionally not active in this initial setup phase.
-"""
+from typing import Any
 
-from typing import Any, Dict
+import httpx
 
 
-class FabricIntegrationNotConfiguredError(RuntimeError):
-    """Raised when a Fabric operation is attempted before network integration is enabled."""
+class FabricServiceError(RuntimeError):
+    """Raised when fabric-service returns an error or is unreachable."""
+
+    def __init__(self, status_code: int, detail: str) -> None:
+        super().__init__(detail)
+        self.status_code = status_code
+        self.detail = detail
 
 
 class FabricGatewayClient:
-    """Placeholder client representing future communication with fabric-service."""
+    """Client communicating with fabric-service over HTTP."""
 
-    def __init__(self, base_url: str) -> None:
-        self.base_url = base_url
-        self.connected = False
+    def __init__(self, base_url: str, timeout: float = 20.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
 
-    def get_status(self) -> Dict[str, Any]:
-        return {
-            "configured": False,
-            "connected": False,
-            "fabric_service_url": self.base_url,
-            "message": "Hyperledger Fabric integration is not configured yet.",
-        }
+    def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
+        url = f"{self.base_url}{path}"
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                response = client.request(method, url, **kwargs)
+        except httpx.RequestError as exc:
+            raise FabricServiceError(503, f"Fabric service unreachable: {exc}") from exc
 
-    def register_document(self, *args: Any, **kwargs: Any) -> None:
-        raise FabricIntegrationNotConfiguredError(
-            "Hyperledger Fabric integration is not configured yet."
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {"message": response.text}
+
+        if response.status_code >= 400:
+            raise FabricServiceError(
+                response.status_code,
+                payload.get("message") or payload.get("detail") or "Fabric operation failed.",
+            )
+        return payload
+
+    def get_status(self) -> dict[str, Any]:
+        try:
+            data = self._request("GET", "/health")
+            return data.get("fabric", {"configured": False, "connected": False})
+        except FabricServiceError as exc:
+            return {
+                "configured": False,
+                "connected": False,
+                "message": exc.detail,
+            }
+
+    def register_document(
+        self, document_id: str, document_hash: str, issuer_id: str, document_type: str
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/fabric/documents",
+            json={
+                "documentId": document_id,
+                "documentHash": document_hash,
+                "issuerId": issuer_id,
+                "documentType": document_type,
+            },
         )
 
-    def verify_document(self, *args: Any, **kwargs: Any) -> None:
-        raise FabricIntegrationNotConfiguredError(
-            "Hyperledger Fabric integration is not configured yet."
+    def verify_document(self, document_id: str, submitted_hash: str) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/fabric/verify",
+            json={
+                "documentId": document_id,
+                "submittedHash": submitted_hash,
+            },
+        )
+
+    def get_document(self, document_id: str) -> dict[str, Any]:
+        return self._request("GET", f"/api/fabric/documents/{document_id}")
+
+    def get_document_history(self, document_id: str) -> dict[str, Any]:
+        return self._request("GET", f"/api/fabric/documents/{document_id}/history")
+
+    def revoke_document(self, document_id: str, reason: str) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/api/fabric/documents/{document_id}/revoke",
+            json={"reason": reason},
         )

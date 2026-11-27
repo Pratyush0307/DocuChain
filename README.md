@@ -123,17 +123,16 @@ Open: `http://localhost:5173`
 
 ## Current Implementation Status
 
-### Implemented (Initial Foundation)
+### Implemented (Phase 1 & Phase 2 Code)
 - Complete repository folder structure and `.gitignore` security rules.
 - Frontend React + TypeScript + Vite + Tailwind CSS layout, navigation, and pages (`Dashboard`, `RegisterDocument`, `VerifyDocument`, `DocumentHistory`, `Login`) using clearly labelled mock data.
 - FastAPI application with `/`, `/health`, `/api/v1/health`, CORS, modular route stubs, Pydantic Settings, and chunked SHA-256 hashing service (`app/services/hashing.py`).
-- Node.js `fabric-service` Express server with `/health` and explicit unconfigured Fabric status reporting.
-- `DocuChainContract` chaincode skeleton with input validation and authorization comments.
+- Node.js `fabric-service` Express server with `/health`, `@hyperledger/fabric-gateway` + `@grpc/grpc-js` connection wrapper, and explicit pending-credentials reporting.
+- Full `DocuChainContract` chaincode (`registerDocument`, `verifyDocument`, `getDocument`, `getDocumentHistory`, `revokeDocument`) with role/MSP authorization, composite keys, Fabric events, and automated `node --test` unit tests.
+- Phase 2 blockchain documentation in `documentation/` (`FABRIC_SETUP.md`, `CHAINCODE.md`, `BLOCKCHAIN_ARCHITECTURE.md`, `BLOCKCHAIN_TESTING.md`).
 - Docker Compose configuration for PostgreSQL 16 with health check and persistent volume.
 
-### Planned (Next Phases)
-- PostgreSQL SQLAlchemy models, Alembic migrations, and user/document tables.
-- JWT issuer authentication and role-based access control.
-- Off-chain document storage and full `/register`, `/verify`, and `/history` API flows.
-- Hyperledger Fabric 2.5 test network deployment, chaincode packaging/deployment, and live `@hyperledger/fabric-gateway` integration.
+### Pending Runtime / Next Phases
+- Start Docker Desktop + WSL2 (`Ubuntu-24.04`) to install `fabric-samples` (Fabric 2.5.16 / CA 1.5.17), launch `mychannel`, deploy `docuchain`, and execute live ledger tests.
+- PostgreSQL SQLAlchemy models, Alembic migrations, and JWT issuer authentication.
 - End-to-end frontend-to-backend-to-Fabric integration.

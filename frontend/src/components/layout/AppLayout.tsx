@@ -1,9 +1,31 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { StatusBadge } from '../common/StatusBadge';
+import { checkBackendHealth } from '../../services/api';
 
 export const AppLayout: React.FC = () => {
+  const [fabricConnected, setFabricConnected] = useState<boolean | null>(null);
+  const [apiOnline, setApiOnline] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    checkBackendHealth()
+      .then((res) => {
+        if (!mounted) return;
+        setApiOnline(res.status === 'ok');
+        setFabricConnected(res.fabric_connected);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setApiOnline(false);
+        setFabricConnected(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <div className="flex min-h-screen bg-slate-950 text-slate-100">
       <Sidebar />
@@ -15,8 +37,20 @@ export const AppLayout: React.FC = () => {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            <StatusBadge label="UI Mock Mode" variant="warning" />
-            <StatusBadge label="Fabric: Not Connected" variant="info" />
+            <StatusBadge
+              label={apiOnline ? 'API: Online' : 'API: Offline'}
+              variant={apiOnline ? 'success' : 'danger'}
+            />
+            <StatusBadge
+              label={
+                fabricConnected === null
+                  ? 'Fabric: Checking...'
+                  : fabricConnected
+                    ? 'Fabric: Connected'
+                    : 'Fabric: Disconnected'
+              }
+              variant={fabricConnected ? 'success' : 'warning'}
+            />
           </div>
         </header>
 
